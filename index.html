@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sankalp – Sonu’s Journey</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f2a8a"><link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#f4f3fb;--c:#fff;--t:#171a33;--m:#697088;--p:#1f2a8a;--a:#e08a00;--g:#17803d;--r:#c62828;--b:#dcdcec}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1020;--c:#181b32;--t:#ecedf8;--m:#9a9fbd;--p:#8c98ff;--a:#f5a524;--g:#4ade80;--r:#f87171;--b:#2b2f52}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:72px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--p);color:#fff;position:sticky;top:0;z-index:5}header b{font-size:16px}
+#v{padding:12px;max-width:760px;margin:auto}.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:11px 12px;margin:0 0 9px}
+.card.d{border-left:4px solid var(--g)}.card.m{border-left:4px solid var(--r)}.card.s{border-left:4px solid var(--a)}
+.m{color:var(--m);font-size:13px}.tag{font-size:11px;border:1px solid var(--b);border-radius:6px;padding:0 5px;color:var(--m)}
+button,select,input[type=range]{font:inherit}button{background:var(--c);color:var(--t);border:1px solid var(--b);border-radius:8px;padding:7px 10px;margin:3px 3px 0 0}button.p{background:var(--p);color:#fff;border-color:var(--p)}
+.btns{margin-top:4px}select{width:100%;margin-top:6px;padding:7px;border-radius:8px;border:1px solid var(--b);background:var(--c);color:var(--t)}
+.bar{height:9px;background:var(--b);border-radius:6px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--p)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.big{font-size:28px;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:1px solid var(--b)}nav button{flex:1;border:0;border-radius:0;margin:0;padding:12px 2px;font-size:12px;background:none;color:var(--m)}nav button.on{color:var(--p);font-weight:700;box-shadow:inset 0 3px var(--p)}
+h3{margin:14px 0 6px}label{display:block;padding:4px 0}textarea{width:100%;min-height:54px;border-radius:8px;border:1px solid var(--b);background:var(--c);color:var(--t);font:inherit;padding:7px}
+#toast{position:fixed;top:60px;left:12px;right:12px;background:var(--a);color:#000;padding:10px;border-radius:10px;display:none;z-index:9}
+.hero{padding:18px 16px;margin:0 0 12px;border-radius:14px;background:linear-gradient(135deg,#1f2a8a,#3b47d1);color:#fff}.hero h2{margin:0;font-size:22px}.hero p{margin:4px 0 0;opacity:.9}
+.cols>.card{break-inside:avoid}.long{display:none;font-weight:400;opacity:.85}.card{transition:transform .2s,box-shadow .2s}.bar i{transition:width .7s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.fx{animation:in .35s ease}
+@media(min-width:900px){body{padding-bottom:0}header{padding:14px 28px}.long{display:inline}nav{z-index:4;top:0;bottom:0;right:auto;width:200px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--b);padding-top:72px}nav button{flex:none;text-align:left;padding:14px 22px;font-size:15px}nav button.on{box-shadow:inset 4px 0 var(--p)}#v{margin:0 0 0 220px;max-width:1120px;padding:22px 30px}.cols{columns:2 340px;column-gap:14px}.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(31,42,138,.18)}.hero{padding:26px 28px}.hero h2{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><b>Sankalp 2027<span class=long> · Sonu Kumar’s journey to April 2027</span></b><span><button onclick="go('rep')">📊 Reports</button><button onclick="mSub='';go('menu')">☰</button></span></header><div id="toast"></div><div id="v"></div>
+<nav><button data-t="home" onclick="go('home')">🏠 Home</button><button data-t="rt" onclick="go('rt')">🗓 Routine</button><button data-t="goals" onclick="go('goals')">🎯 Goals</button><button data-t="hab" onclick="go('hab')">🔥 Habits</button><button data-t="journal" id=rv onclick="mSub='journal';go('menu')">📝 Review</button></nav>
+<script>
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IST=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),HM=()=>new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'});
+const addD=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10),dow=d=>new Date(d+'T00:00:00Z').getUTCDay();
+let S,tab='home',sub='grad',mSub='',viewDate=IST(),notified={};
+const pr=(a,b)=>b?Math.round(a/b*100):0,bar=p=>`<div class=bar><i style="width:${p}%"></i></div>`;
+/* ---------- storage (IndexedDB) ---------- */
+const idb=()=>new Promise(r=>{const q=indexedDB.open('mlms',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result)});
+const load=async()=>{const d=await idb();return new Promise(r=>{const g=d.transaction('kv').objectStore('kv').get('state');g.onsuccess=()=>r(g.result)})};
+let st_;const save=()=>{clearTimeout(st_);st_=setTimeout(async()=>{const d=await idb();d.transaction('kv','readwrite').objectStore('kv').put(S,'state')},150)};
+/* ---------- default data (from your handwritten notes) ---------- */
+const P1=[['1a','Political strategies of India’s freedom struggle'],['1b','Perspectives on the Indian National Movement'],['2','Making of the Indian Constitution'],['3','Salient Features of the Indian Constitution'],['3a','Principal Organs of the Union Government'],['3b','Principal Organs of the State Government'],['4','Grassroots Democracy'],['5','Statutory Institutions/Commissions'],['6','Federalism'],['7','Planning and Economic Development'],['8','Caste, Religion and Ethnicity in Indian Politics'],['9','Party System'],['10','Social Movements']];
+const P2=[['1','Indian Foreign Policy'],['2','India’s Contribution to the Non-Alignment Movement'],['3a','Regional Co-operation: SAARC'],['3b','South Asia as a Free Trade Area'],['3c','India’s “Look East” policy'],['3d','Impediments to regional co-operation'],['4','India and the Global South'],['5','India and the Global Centres of Power'],['6','India and the UN System'],['7','India and the Nuclear Question'],['8','Recent developments in Indian Foreign Policy']];
+const RS=['Series','Analogy & Classification','Coding & Decoding','Clock','Calendar','Direction & Distance','Sitting Arrangement','Blood Relations','Age Problems','Ranking Test','Puzzles','Venn Diagram','Syllogism','Cubes & Dice','Non Verbal & Visual Reasoning'];
+const tp=(id,n)=>({id,n,d:null}),T=(n,s,e,c,sub)=>({id:uid(),n,s,e,c,sub});
+const wd=()=>[T('Fresh up + 1st meal','07:00','08:00','Meals'),T('PSIR','08:00','11:00','Study','psir'),T('2nd meal + rest + hair massage','11:00','12:00','Meals'),T('History','12:00','15:00','Study','hist'),T('3rd meal + rest','15:00','16:00','Meals'),T('Reasoning','16:00','17:00','Study','rsn'),T('Tutoring','17:00','18:00','Work'),T('4th meal + English','18:00','20:00','Study','eng'),T('Gym + Dinner (5th meal)','20:00','22:00','Gym'),T('Reading + hair massage + to-do list (journaling) + Bimbo','22:00','23:30','Reading')];
+const su=()=>[T('Fresh up + 1st meal','07:00','08:00','Meals'),T('PSIR revision','08:00','11:00','Study','psir'),T('2nd meal + rest + hair massage','11:00','12:00','Meals'),T('History revision + English','12:00','15:00','Study','hist'),T('3rd meal + rest','15:00','16:00','Meals'),T('Tutoring','17:00','18:00','Work'),T('4th meal','18:00','20:00','Meals'),T('Gym + Dinner (5th meal)','20:00','22:00','Gym'),T('Reading + hair massage + to-do list (journaling) + Bimbo','22:00','23:30','Reading')];
+const G=(id,k,n,sub,from,to,links,man)=>({id,k,n,sub,from,to,links:links||[],man:man||0});
+const D=()=>({v:1,grad:{date:'2027-04-30'},tmpl:{wd:wd(),su:su()},days:{},timer:null,
+syl:[{id:'psir',n:'PSIR',secs:[{n:'Part 1B – Indian Government and Politics',t:P1.map(x=>tp('p1-'+x[0],x[0]+'. '+x[1]))},{n:'Part 2B – India and the World',t:P2.map(x=>tp('p2-'+x[0],x[0]+'. '+x[1]))}]},{id:'hist',n:'G.S History',secs:[]},{id:'eng',n:'English (60 grammar rules + Spoken English)',secs:[]},{id:'rsn',n:'Reasoning',secs:[{n:'Chapters',t:RS.map((x,i)=>tp('r-'+(i+1),(i+1)+'. '+x))}]}],
+goals:[G('m1','M','Dec goal: PSIR Part 2B – Indian foreign policy, Non-Alignment','PSIR','2026-12-18','2026-12-26',['p2-1','p2-2']),G('m2','M','Dec goal: G.S History – decline of Mughal Empire','History','2026-12-18','2026-12-26'),G('m3','M','Dec goal: English – 60 rules of grammar','English','2026-12-18','2026-12-26'),G('m4','M','Dec goal: Reasoning – Clock','Reasoning','2026-12-18','2026-12-26',['r-4']),
+G('m5','M','Jan 2027: PSIR Part 2B','PSIR','2027-01-01','2027-01-31',P2.map(x=>'p2-'+x[0])),G('m6','M','Jan 2027: G.S Modern History – Indian State & Society in 18th century (incl. Mughal Empire)','History','2027-01-01','2027-01-31'),G('m7','M','Jan 2027: English – 60 rules of grammar + Spoken English (till pronunciation guide)','English','2027-01-01','2027-01-31'),G('m8','M','Jan 2027: Reasoning – Clock & Calendar','Reasoning','2027-01-01','2027-01-31',['r-4','r-5']),
+G('w1','W','Week: PSIR Part 2B – India foreign policy','PSIR','2026-12-18','2026-12-26',['p2-1']),G('w2','W','Week: G.S History – 50% of decline of Mughal Empire','History','2026-12-18','2026-12-26'),G('w3','W','Week: English – 60 rules of grammar, Part 1','English','2026-12-18','2026-12-26'),G('w4','W','Week: Reasoning – Clock','Reasoning','2026-12-18','2026-12-26',['r-4'])],
+habits:[{id:'h1',n:'Spoken English'},{id:'h2',n:'Reading'},{id:'h3',n:'Gym / physique'},{id:'h4',n:'Journaling & to-do list'}],
+rules:[['Zero procrastination',''],['Strict discipline & consistency',''],['No junk food',''],['No low dopamine','No cheap or low-quality dopamine'],['No emotional baggage',''],['Daily minimum study','6 h daily (Sunday minimum 4 h)'],['Daily gym',''],['No social media','WhatsApp is allowed']].map((r,i)=>({id:'r'+i,n:r[0],d:r[1],on:true}))});
+/* ---------- helpers ---------- */
+const topics=s=>s.secs.flatMap(c=>c.t),allT=()=>S.syl.flatMap(topics);
+const subPct=s=>{const t=topics(s);return pr(t.filter(x=>x.d).length,t.length)};
+const gPct=g=>{if(g.links.length){const T=allT(),l=g.links.map(i=>T.find(x=>x.id==i)).filter(Boolean);return pr(l.filter(x=>x.d).length,l.length)}return g.man||0};
+function ensureDay(d){if(!S.days[d]){const L=S.tmpl[dow(d)==0?'su':'wd'];S.days[d]={tasks:L.map(x=>({...x,st:'p'})),rules:{},habits:{},focus:{},rev:{}}}return S.days[d]}
+const eff=(t,d)=>t.st!='p'?t.st:(d<IST()||(d==IST()&&t.e<=HM())?'m':'p');
+const dayPct=d=>{const x=S.days[d];return x&&x.tasks.length?pr(x.tasks.filter(t=>t.st=='d').length,x.tasks.length):null};
+const focusH=d=>{const x=S.days[d];return x?Object.values(x.focus).reduce((a,b)=>a+b,0)/60:0};
+const ok=d=>(dayPct(d)||0)>=70;
+function streak(){let d=IST(),n=0;if(!ok(d))d=addD(d,-1);while(ok(d)){n++;d=addD(d,-1)}return n}
+function hs(id){const t=IST(),h=d=>S.days[d]&&S.days[d].habits[id];let c=0,w=0,m=0,cur=0,best=0,run=0;for(let i=0;i<30;i++){const k=h(addD(t,-i));if(k){m++;if(i<7)w++}}
+let d=h(t)?t:addD(t,-1);while(h(d)){cur++;d=addD(d,-1)}const ks=Object.keys(S.days).sort();if(ks.length){for(let x=ks[0];x<=t;x=addD(x,1)){run=h(x)?run+1:0;best=Math.max(best,run)}}return{cur,best,w:pr(w,7),m:pr(m,30)}}
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';setTimeout(()=>e.style.display='none',6000)}
+function dl(n,x,ty){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:ty}));a.download=n;a.click()}
+const tm_=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+/* ---------- views ---------- */
+let fx=0;function render(){const rv=ensureDay(IST()).rev;$('#rv').textContent='📝 Review'+(Object.values(rv).some(v=>v)?'':' •');$('#v').innerHTML=hd()+'<div class="cols'+(fx?' fx':'')+'">'+({home:H,rt:R,goals:Gv,hab:Hb,rep:Rp,menu:M})[tab]()+'</div>';fx=0;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab||(b.dataset.t=='journal'&&tab=='menu'&&mSub=='journal')))}
+function go(t){tab=t;fx=1;render();scrollTo(0,0)}
+function hd(){const d=IST(),x=ensureDay(d),n=x.tasks.length,dn=x.tasks.filter(t=>t.st=='d').length,gd=Math.ceil((new Date(S.grad.date+'T23:59:00+05:30')-new Date())/864e5),hh=S.habits.filter(h=>x.habits[h.id]).length;
+const m={home:['Namaste, Sonu 🙏','Sankalp 2027 · '+gd+' days to graduation. One honest day at a time.'],rt:['Daily Routine','Your day, hour by hour · '+dn+' of '+n+' done today'],goals:['Goals','From April 2027 down to today’s task'],hab:['Habits','Small daily wins build the streak · '+hh+' of '+S.habits.length+' done today'],rep:['Reports','What your records actually say'],menu:['Menu','Rulebook, daily review and backup']}[tab];
+return `<div class=hero><h2>${m[0]}</h2><p>${m[1]}</p></div>`}
+function H(){const d=IST(),x=ensureDay(d),E=x.tasks.map(t=>eff(t,d)),n=E.length,dn=E.filter(e=>e=='d').length,pe=E.filter(e=>e=='p').length,mi=E.filter(e=>e=='m').length;
+const act=k=>S.goals.filter(g=>g.k==k&&g.to>=d),avg=l=>l.length?Math.round(l.reduce((a,g)=>a+gPct(g),0)/l.length):0;
+const sch=x.tasks.filter(t=>t.c=='Study').reduce((a,t)=>a+(+t.e.slice(0,2)*60+ +t.e.slice(3)-(+t.s.slice(0,2)*60+ +t.s.slice(3))),0)/60;
+const T=allT(),gd=Math.ceil((new Date(S.grad.date+'T23:59:00+05:30')-new Date())/864e5),hp=pr(S.habits.reduce((a,h)=>a+hs(h.id).w,0),S.habits.length*100);
+const pri=x.tasks.filter(t=>t.c=='Study'&&eff(t,d)=='p').slice(0,3).map(t=>`<li>${esc(t.n)} (${t.s})</li>`).join('')||'<li class=m>No pending study blocks</li>';
+const y=S.days[addD(d,-1)],top=y&&y.rev&&y.rev[7]?`<div class=m>Yesterday’s biggest priority for today: ${esc(y.rev[7])}</div>`:'';
+const sun=dow(d)==0;
+return `<div class=card><div class=m>${new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</div><div class=big>${pr(dn,n)}% of today done</div>${bar(pr(dn,n))}<div class=m>${dn} done · ${pe} pending · ${mi} missed · of ${n}</div></div>
+<div class=grid><div class=card><div class=big>${focusH(d).toFixed(1)} h</div><div class=m>focused study (timer)<br>${sch.toFixed(1)} h scheduled · min ${sun?4:6} h</div></div><div class=card><div class=big>${streak()}</div><div class=m>day discipline streak (≥70% done)</div></div></div>
+<div class=card><b>Today’s priorities</b>${top}<ul>${pri}</ul></div>
+<div class=card><b>Graduation – ${S.grad.date}</b><div class=m>${gd>0?gd+' days left':'deadline passed'} · syllabus ${pr(T.filter(t=>t.d).length,T.length)}% done</div>${bar(pr(T.filter(t=>t.d).length,T.length))}</div>
+<div class=card><div class=row><span>Weekly goals</span><b>${avg(act('W'))}%</b></div>${bar(avg(act('W')))}<div class=row><span>Monthly goals</span><b>${avg(act('M'))}%</b></div>${bar(avg(act('M')))}<div class=row><span>Habit consistency (7 days)</span><b>${hp}%</b></div>${bar(hp)}</div>`}
+function R(){const d=viewDate,x=S.days[d];let h=`<div class=row><button onclick="nd(-1)">‹</button><b>${d}${d==IST()?' (today)':''}</b><button onclick="nd(1)">›</button></div>`;
+if(!x)return h+'<p class=m>No record for this day (nothing is invented for days the app was not opened).</p>';
+h+=x.tasks.map(t=>{const e=eff(t,d),f=x.focus[t.id]||0,run=S.timer&&S.timer.d==d&&S.timer.id==t.id;
+return `<div class="card ${e}"><b>${esc(t.n)}</b> <span class=tag>${t.c}</span><div class=m>${t.s}–${t.e} · ${e=='d'?'Done '+(t.at||''):{p:'Pending',s:'Skipped',m:'Missed'}[e]}${f?' · focus '+Math.round(f)+' min':''}${run?' · timer running':''}${t.why?'<br>Reason: '+esc(t.why):''}${t.note?'<br>Note: '+esc(t.note):''}</div><div class=btns><button onclick="st('${t.id}','d')">✓ Done</button><button onclick="st('${t.id}','s')">Skip</button><button onclick="st('${t.id}','m')">Missed</button><button onclick="et('${t.id}')">Edit</button><button onclick="dt('${t.id}')">Delete</button>${t.c=='Study'?`<button class=p onclick="tm('${t.id}')">${run?'Stop focus':'Start focus'}</button>`:''}</div>${t.c=='Study'&&t.sub?tsel(t):''}</div>`}).join('');
+return h+'<button class=p onclick="at()">Add activity</button><button onclick="mt()">Save this list as default template</button>'}
+function tsel(t){const s=S.syl.find(z=>z.id==t.sub);if(!s)return'';const o=topics(s).filter(x=>!x.d).map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('');return o?`<select onchange="tpd(this.value)"><option value="">Mark a syllabus topic done…</option>${o}</select>`:''}
+function Gv(){const tabs=[['grad','Graduation'],['syl','Syllabus'],['M','Monthly'],['W','Weekly']];let h=tabs.map(a=>`<button class="${sub==a[0]?'p':''}" onclick="sub='${a[0]}';render()">${a[1]}</button>`).join('');
+if(sub=='grad'){const T=allT(),gd=Math.ceil((new Date(S.grad.date+'T23:59:00+05:30')-new Date())/864e5);h+=`<div class=card><div class=big>${S.grad.date}</div><div class=m>Fixed graduation deadline · ${gd} days left</div>${bar(pr(T.filter(t=>t.d).length,T.length))}<div>${pr(T.filter(t=>t.d).length,T.length)}% of added syllabus done (${T.filter(t=>t.d).length}/${T.length} topics)</div><button onclick="gdl()">Change deadline</button></div>`+S.syl.map(s=>{const t=topics(s);return `<div class=card><div class=row><b>${esc(s.n)}</b><span>${t.length?subPct(s)+'%':'syllabus not added'}</span></div>${bar(subPct(s))}<div class=m>${t.filter(x=>!x.d).length} topics left</div></div>`}).join('')}
+else if(sub=='syl')h+=S.syl.map(s=>`<div class=card><div class=row><b>${esc(s.n)}</b><span>${subPct(s)}%</span></div>${s.secs.map(c=>`<h3>${esc(c.n)}</h3>`+c.t.map(x=>`<label><input type=checkbox ${x.d?'checked':''} onchange="tg('${x.id}')"> ${esc(x.n)} ${x.d?`<span class=m>${x.d}</span>`:''}</label>`).join('')).join('')}<button onclick="as('${s.id}')">Add section</button><button onclick="atp('${s.id}')">Add topics</button></div>`).join('')+'<button class=p onclick="asub()">Add subject</button>';
+else h+=S.goals.filter(g=>g.k==sub).map(g=>{const p=gPct(g);return `<div class=card><b>${esc(g.n)}</b><div class=m>${g.sub} · ${g.from} to ${g.to}</div>${bar(p)}<div class=row><span>${p}%${p>=100?' ✓ completed':''}</span>${g.links.length?'<span class=m>auto from syllabus</span>':`<input type=range value=${p} onchange="gp('${g.id}',this.value)">`}</div><button onclick="ge('${g.id}')">Edit</button><button onclick="gx('${g.id}')">Delete</button></div>`}).join('')+`<button class=p onclick="ga('${sub}')">Add ${sub=='M'?'monthly':'weekly'} goal</button>`;
+return h}
+function Hb(){const x=ensureDay(IST());return S.habits.map(h=>{const s=hs(h.id);return `<div class=card><label><input type=checkbox ${x.habits[h.id]?'checked':''} onchange="hk('${h.id}')"> <b>${esc(h.n)}</b></label><div class=m>Streak ${s.cur} · Longest ${s.best} · Last 7 days ${s.w}% · Last 30 days ${s.m}%</div></div>`}).join('')+'<button class=p onclick="ha()">Add habit</button>'}
+function Rp(){const t=IST(),days=[...Array(7)].map((_,i)=>addD(t,i-6)),miss={};Object.keys(S.days).forEach(d=>S.days[d].tasks.forEach(k=>{if(eff(k,d)=='m')miss[k.n]=(miss[k.n]||0)+1}));
+const top=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,5);return `<h3>Last 7 days</h3>`+days.map(d=>{const p=dayPct(d);return `<div class=card><div class=row><span>${d.slice(5)}</span><span>${p==null?'no record':p+'% done · '+focusH(d).toFixed(1)+' h focus'}</span></div>${bar(p||0)}</div>`}).join('')+`<h3>Most missed</h3><div class=card>${top.length?top.map(x=>`<div class=row><span>${esc(x[0])}</span><b>${x[1]}×</b></div>`).join(''):'<span class=m>No missed activities recorded yet.</span>'}</div><h3>Habits (30 days)</h3><div class=card>${S.habits.map(h=>`<div class=row><span>${esc(h.n)}</span><b>${hs(h.id).m}%</b></div>`).join('')}</div>`}
+const Q=['What did I accomplish today?','Which tasks did I miss?','Why did I miss them?','How much focused study did I complete?','Did I follow my personal rules?','What distracted me?','What should I improve tomorrow?','Tomorrow’s biggest priority'];
+function M(){if(mSub=='rules'){const x=ensureDay(IST()),t=IST();return `<button onclick="mSub='';render()">‹ Menu</button><h3>My Rulebook</h3>`+S.rules.map(r=>{const v=Object.keys(S.days).filter(d=>d<t&&S.days[d].rules[r.id]!==undefined||d<t&&r.on&&!S.days[d].rules[r.id]).length;return `<div class=card><label><input type=checkbox ${x.rules[r.id]?'checked':''} onchange="rk('${r.id}')"> <b>${esc(r.n)}</b> ${r.on?'':'<span class=tag>inactive</span>'}</label><div class=m>${esc(r.d)} · Daily · broken on ${Object.keys(S.days).filter(d=>d<t&&r.on&&!S.days[d].rules[r.id]).length} past days</div><button onclick="ro('${r.id}')">${r.on?'Make inactive':'Make active'}</button></div>`}).join('')+'<button class=p onclick="rA()">Add rule</button>'}
+if(mSub=='journal'){const d=IST(),x=ensureDay(d),n=x.tasks.filter(t=>t.st=='d').length;return `<button onclick="mSub='';render()">‹ Menu</button><h3>Daily review – ${d}</h3><div class=m>${n} tasks done · ${focusH(d).toFixed(1)} h focused study</div>`+Q.map((q,i)=>`<p><b>${q}</b><textarea oninput="jr(${i},this.value)">${esc(x.rev[i]||'')}</textarea></p>`).join('')}
+if(mSub=='backup')return `<button onclick="mSub='';render()">‹ Menu</button><h3>Backup & transfer</h3><div class=card><p>Data lives in this browser (IndexedDB). To move between phone and laptop: export here, import there.</p><button class=p onclick="ex()">Export JSON backup</button><button onclick="document.getElementById('im').click()">Import JSON backup</button><input id=im type=file accept=".json" hidden onchange="im(this.files[0])"><button onclick="csv()">Export CSV report</button></div><div class=card><b>Reminders</b><p class=m>Alerts appear while the app is open (in-app banner, plus a notification if allowed). Android browsers cannot reliably fire notifications when the app is closed.</p><button onclick="Notification.requestPermission().then(p=>toast('Notifications: '+p))">Allow notifications</button></div>`;
+return `<h3>Menu</h3><button onclick="mSub='rules';render()">My Rulebook</button><button onclick="mSub='journal';render()">Daily review</button><button onclick="mSub='backup';render()">Backup & settings</button>`}
+/* ---------- actions ---------- */
+const cur=()=>S.days[viewDate],tk=id=>cur().tasks.find(t=>t.id==id),A=()=>{save();render()};
+function nd(n){const v=addD(viewDate,n);if(v<=IST()){viewDate=v;render()}}
+function st(id,s){const t=tk(id);t.st=s;t.at=s=='d'?HM():'';if(s=='m'||s=='s')t.why=prompt('Reason (optional)')||'';A()}
+function et(id){const t=tk(id),n=prompt('Activity',t.n);if(n===null)return;const s=prompt('Start HH:MM',t.s),e=prompt('End HH:MM',t.e);if(!tm_(s)||!tm_(e))return alert('Use 24-hour HH:MM');t.n=n;t.s=s;t.e=e;t.note=prompt('Note',t.note||'')||'';A()}
+function dt(id){if(confirm('Delete this activity from this day?')){const x=cur();x.tasks=x.tasks.filter(t=>t.id!=id);A()}}
+function at(){const n=prompt('Activity name');if(!n)return;const s=prompt('Start HH:MM','09:00'),e=prompt('End HH:MM','10:00'),c=prompt('Category: Study, Meals, Gym, Work, Reading, Personal, Sleep','Personal');if(!tm_(s)||!tm_(e))return alert('Use 24-hour HH:MM');cur().tasks.push({id:uid(),n,s,e,c,sub:'',st:'p'});cur().tasks.sort((a,b)=>a.s<b.s?-1:1);A()}
+function mt(){if(confirm('Use this day’s list as the default for '+(dow(viewDate)==0?'Sundays':'weekdays')+'? Past days stay unchanged.')){S.tmpl[dow(viewDate)==0?'su':'wd']=cur().tasks.map(t=>({id:t.id,n:t.n,s:t.s,e:t.e,c:t.c,sub:t.sub}));A()}}
+function stopT(){if(!S.timer)return;const m=(Date.now()-S.timer.t0)/6e4,x=S.days[S.timer.d];x.focus[S.timer.id]=+((x.focus[S.timer.id]||0)+m).toFixed(1);S.timer=null}
+function tm(id){const was=S.timer&&S.timer.id==id&&S.timer.d==viewDate;stopT();if(!was)S.timer={d:viewDate,id,t0:Date.now()};A()}
+function tpd(id){const t=allT().find(x=>x.id==id);if(t){t.d=viewDate;A()}}
+function tg(id){const t=allT().find(x=>x.id==id);t.d=t.d?null:IST();A()}
+function as(id){const n=prompt('Section name');if(n){S.syl.find(s=>s.id==id).secs.push({n,t:[]});A()}}
+function atp(id){const s=S.syl.find(z=>z.id==id);if(!s.secs.length)s.secs.push({n:'Topics',t:[]});const c=s.secs.length>1?+prompt('Section number (1-'+s.secs.length+')','1')||1:1,v=prompt('Topic names, separated by ;');if(v){v.split(';').map(x=>x.trim()).filter(Boolean).forEach(x=>s.secs[c-1].t.push(tp(uid(),x)));A()}}
+function asub(){const n=prompt('Subject name');if(n){S.syl.push({id:uid(),n,secs:[]});A()}}
+function gdl(){const v=prompt('New graduation deadline (YYYY-MM-DD)',S.grad.date);if(v&&/^\d{4}-\d\d-\d\d$/.test(v)&&confirm('This is your fixed goal. Really change it to '+v+'?')){S.grad.date=v;A()}}
+function gp(id,v){S.goals.find(g=>g.id==id).man=+v;A()}
+function ge(id){const g=S.goals.find(x=>x.id==id),n=prompt('Goal',g.n);if(n===null)return;g.n=n;const to=prompt('Deadline YYYY-MM-DD',g.to);if(/^\d{4}-\d\d-\d\d$/.test(to))g.to=to;A()}
+function gx(id){if(confirm('Delete this goal?')){S.goals=S.goals.filter(g=>g.id!=id);A()}}
+function ga(k){const n=prompt('Goal'),s=prompt('Subject','PSIR'),f=prompt('From YYYY-MM-DD',IST()),t=prompt('Deadline YYYY-MM-DD');if(n&&t){S.goals.push(G(uid(),k,n,s,f,t));A()}}
+function hk(id){const h=ensureDay(IST()).habits;h[id]=!h[id];A()}
+function ha(){const n=prompt('Habit name');if(n){S.habits.push({id:uid(),n});A()}}
+function rk(id){const r=ensureDay(IST()).rules;r[id]=!r[id];A()}
+function ro(id){const r=S.rules.find(x=>x.id==id);r.on=!r.on;A()}
+function rA(){const n=prompt('Rule title');if(n){S.rules.push({id:uid(),n,d:prompt('Description')||'',on:true});A()}}
+function jr(i,v){ensureDay(IST()).rev[i]=v;save()}
+function ex(){dl('life-system-backup-'+IST()+'.json',JSON.stringify(S),'application/json')}
+function im(f){if(!f)return;f.text().then(x=>{try{const o=JSON.parse(x);if(!o.days||!o.syl)throw 0;if(confirm('Replace ALL data on this device with the backup?')){S=o;ensureDay(IST());A();toast('Backup restored')}}catch(e){alert('Not a valid backup file')}})}
+function csv(){let r=['date,activity,start,end,category,status,focus_min,reason'];Object.keys(S.days).sort().forEach(d=>S.days[d].tasks.forEach(t=>r.push([d,'"'+t.n.replace(/"/g,'""')+'"',t.s,t.e,t.c,eff(t,d),Math.round(S.days[d].focus[t.id]||0),'"'+(t.why||'').replace(/"/g,'""')+'"'].join(','))));dl('report-'+IST()+'.csv',r.join('\n'),'text/csv')}
+/* ---------- init & reminders ---------- */
+(async()=>{S=await load()||D();ensureDay(IST());save();navigator.storage&&navigator.storage.persist&&navigator.storage.persist();render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(()=>{const d=IST(),x=ensureDay(d),n=HM(),m=+n.slice(0,2)*60+ +n.slice(3);x.tasks.forEach(t=>{const s=+t.s.slice(0,2)*60+ +t.s.slice(3);if(t.st=='p'&&s-m>=0&&s-m<=5&&!notified[d+t.id]){notified[d+t.id]=1;const msg='Starting at '+t.s+': '+t.n;toast(msg);if(window.Notification&&Notification.permission=='granted')new Notification('Up next',{body:msg})}})},30000);
+setInterval(()=>{if(tab=='rt'&&S.timer)render()},60000)})();
+</script></body></html>
